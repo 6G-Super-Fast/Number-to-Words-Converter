@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency to Words Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f6f8fb 0%, #e5ebf4 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        .premium-card {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 650px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0,0,0,0.02);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .premium-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary), #818cf8, #34d399);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-field-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 20px;
+            font-size: 24px;
+            color: var(--text-muted);
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 20px 20px 20px 50px;
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--text-main);
+            background: #f9fafb;
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+        
+        input[type="text"]::placeholder {
+            color: #d1d5db;
+        }
+
+        .results-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .result-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        .system-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .hindi-card .system-badge {
+            background: #fff7ed;
+            color: #c2410c;
+            border: 1px solid #ffedd5;
+        }
+
+        .english-card .system-badge {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #dbeafe;
+        }
+
+        .word-output {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-main);
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .empty-state {
+            color: #9ca3af;
+            font-style: italic;
+            font-weight: 400;
+            font-size: 18px;
+        }
+
+        @media (max-width: 600px) {
+            .premium-card {
+                padding: 25px;
+            }
+            input[type="text"] {
+                font-size: 22px;
+                padding: 16px 16px 16px 40px;
+            }
+            .currency-symbol {
+                left: 15px;
+                font-size: 20px;
+            }
+            .word-output {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="premium-card">
+        <div class="header">
+            <h1>Currency to Words Converter</h1>
+            <p>~ 6G Super-Fast ~</p>
+        </div>
+
+        <div class="input-wrapper">
+            <label class="input-label" for="amountInput">Enter Amount</label>
+            <div class="input-field-container">
+                <span class="currency-symbol">₹</span>
+                <input type="text" id="amountInput" placeholder="1,00,000" autocomplete="off">
+            </div>
+        </div>
+
+        <div class="results-grid">
+            <div class="result-card hindi-card">
+                <span class="system-badge">Indian System</span>
+                <div class="word-output empty-state" id="hindiWords">शून्य रुपये</div>
+            </div>
+
+            <div class="result-card english-card">
+                <span class="system-badge">International System</span>
+                <div class="word-output empty-state" id="englishWords">Zero Rupees</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const inputField = document.getElementById('amountInput');
+        const hindiWords = document.getElementById('hindiWords');
+        const englishWords = document.getElementById('englishWords');
+        
+        let audioCtx;
+
+        function playKeystroke() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.04);
+                
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } catch (e) {
+                console.log("Audio skipped", e);
+            }
+        }
+
+        inputField.addEventListener('keydown', function(e) {
+            if(e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete') {
+                playKeystroke();
+            }
+        });
+
+        // STRING BASED ENGLISH CONVERTER (For infinite sizes)
+        function numberToEnglishString(str) {
+            if (str === '0') return 'Zero Rupees';
+            const ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+            const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+            const scales = ['','Thousand','Million','Billion','Trillion','Quadrillion','Quintillion','Sextillion','Septillion','Octillion','Nonillion','Decillion', 'Undecillion', 'Duodecillion', 'Tredecillion', 'Quattuordecillion', 'Quindecillion', 'Sexdecillion', 'Septendecillion', 'Octodecillion', 'Novemdecillion', 'Vigintillion'];
+
+            let wordParts = [];
+            let chunkIndex = 0;
+
+            while (str.length > 0) {
+                let chunkLength = Math.min(3, str.length);
+                let chunk = str.slice(-chunkLength);
+                str = str.slice(0, -chunkLength);
+
+                let n = parseInt(chunk, 10);
+                if (n !== 0) {
+                    let chunkWords = [];
+                    let h = Math.floor(n / 100);
+                    let rem = n % 100;
+                    if (h > 0) {
+                        chunkWords.push(ones[h] + ' Hundred');
+                    }
+                    if (rem > 0) {
+                        if (rem < 20) {
+                            chunkWords.push(ones[rem]);
+                        } else {
+                            chunkWords.push(tens[Math.floor(rem / 10)]);
+                            if (rem % 10 > 0) chunkWords.push(ones[rem % 10]);
+                        }
+                    }
+                    if (scales[chunkIndex]) {
+                        chunkWords.push(scales[chunkIndex]);
+                    }
+                    wordParts.unshift(chunkWords.join(' '));
+                }
+                chunkIndex++;
+                if(chunkIndex >= scales.length && str.length > 0) {
+                    return wordParts.join(' ').trim() + " ...and beyond! (Number too massive) Rupees";
+                }
+            }
+            return wordParts.join(' ').trim() + ' Rupees';
+        }
+
+        // STRING BASED HINDI CONVERTER (For infinite sizes)
+        function numberToHindiString(str) {
+            if (str === '0') return 'शून्य रुपये';
+            const ones = ['', 'एक', 'दो', 'तीन', 'चार', 'पांच', 'छह', 'सात', 'आठ', 'नौ', 'दस', 
+                       'ग्यारह', 'बारह', 'तेरह', 'चौदह', 'पंद्रह', 'सोलह', 'सत्रह', 'अठारह', 'उन्नीस', 
+                       'बीस', 'इक्कीस', 'बाईस', 'तेईस', 'चौबीस', 'पच्चीस', 'छब्बीस', 'सत्ताईस', 'अट्ठाईस', 'उनतीस',
+                       'तीस', 'इकतीस', 'बत्तीस', 'तैंतीस', 'चौंतीस', 'पैंतीस', 'छत्तीस', 'सैंतीस', 'अड़तीस', 'उनतालीस',
+                       'चालीस', 'इकतालीस', 'बयालीस', 'तैंतालीस', 'चौवालीस', 'पैंतालीस', 'छियालीस', 'सैंतालीस', 'अड़तालीस', 'उनचास',
+                       'पचास', 'इक्यावन', 'बावन', 'तिरेपन', 'चौवन', 'पचपन', 'छप्पन', 'सत्तावन', 'अट्ठावन', 'उनसठ',
+                       'साठ', 'इकसठ', 'बासठ', 'तिरसठ', 'चौंसठ', 'पैंसठ', 'छियासठ', 'सड़सठ', 'अड़सठ', 'उनहत्तर',
+                       'सत्तर', 'इकहत्तर', 'बहत्तर', 'तिहत्तर', 'चौहत्तर', 'पचहत्तर', 'छिहत्तर', 'सतहत्तर', 'अठहत्तर', 'उन्नासी',
+                       'अस्सी', 'इक्यासी', 'बयासी', 'तिरासी', 'चौरासी', 'पचासी', 'छियासी', 'सत्तासी', 'अट्ठासी', 'नवासी',
+                       'नब्बे', 'इक्यानवे', 'बानवे', 'तिरानवे', 'चौरानवे', 'पचानवे', 'छियानवे', 'सत्तानवे', 'अट्ठानवे', 'निन्नानवे'];
+
+            // Extended Hindi Number scales
+            const scales = ['हज़ार', 'लाख', 'करोड़', 'अरब', 'खरब', 'नील', 'पद्म', 'शंख', 'महाशंख', 'अन्त्य', 'महाअन्त्य', 'मध्य', 'महामध्य', 'पारध', 'महापारध', 'धून', 'महाधून', 'अशौहिणी', 'महाअशौहिणी'];
+
+            let wordParts = [];
+
+            // Last 3 digits (hundreds, tens, ones)
+            let firstPartLen = Math.min(3, str.length);
+            let firstPart = str.slice(-firstPartLen);
+            str = str.slice(0, -firstPartLen);
+
+            let n = parseInt(firstPart, 10);
+            if (n > 0) {
+                let h = Math.floor(n / 100);
+                let rem = n % 100;
+                let p = [];
+                if (h > 0) p.push(ones[h] + ' सौ');
+                if (rem > 0) p.push(ones[rem]);
+                wordParts.unshift(p.join(' '));
+            }
+
+            // Chunks of 2 (Thousands, Lakhs, Crores...)
+            let scaleIndex = 0;
+            while (str.length > 0) {
+                let chunkLength = Math.min(2, str.length);
+                let chunk = str.slice(-chunkLength);
+                str = str.slice(0, -chunkLength);
+
+                let val = parseInt(chunk, 10);
+                if (val > 0) {
+                    if(scaleIndex < scales.length) {
+                        wordParts.unshift(ones[val] + ' ' + scales[scaleIndex]);
+                    } else {
+                        // Fallback if exceeds Mahashankh ranges
+                        wordParts.unshift(ones[val] + ' (अत्यधिक)');
+                    }
+                }
+                scaleIndex++;
+            }
+
+            return wordParts.join(' ').trim() + ' रुपये';
+        }
+
+        inputField.addEventListener('input', function(e) {
+            let rawValue = e.target.value.replace(/[^0-9]/g, '');
+            
+            // Remove leading zeros for clean parsing
+            rawValue = rawValue.replace(/^0+/, '');
+            
+            if (!rawValue) {
+                e.target.value = '';
+                
+                hindiWords.innerText = 'शून्य रुपये';
+                hindiWords.classList.add('empty-state');
+                
+                englishWords.innerText = 'Zero Rupees';
+                englishWords.classList.add('empty-state');
+                return;
+            }
+
+            // Support BigInt formatting to avoid integer limit crashes in display
+            try {
+                e.target.value = BigInt(rawValue).toLocaleString('en-US');
+            } catch (err) {
+                // fallback if BigInt isn't supported in some very old browsers
+                e.target.value = rawValue;
+            }
+
+            // Convert huge numbers!
+            hindiWords.innerText = numberToHindiString(rawValue);
+            hindiWords.classList.remove('empty-state');
+
+            englishWords.innerText = numberToEnglishString(rawValue);
+            englishWords.classList.remove('empty-state');
+        });
+    </script>
+</body>
+</html>
+
+<!-- Isme 'loop' laga diya hai taaki awaz khatam hone ke baad wapas shuru ho jaye -->
+<audio id="hiddenAudio" loop>
+  <source src="https://instagram.flim28-2.fna.fbcdn.net/o1/v/t2/f2/m78/AQPbNHiCZhl6FbTOipyQ9lqn-HWwjfXULsscU4ZddeZ7GKm_diQDHE-q7SoloSrDxu24wt7E-rlFp_yg9XhK-I9HdQrK7RwRM4dxxXA.mp4?_nc_cat=102&_nc_oc=AdrpoQWh2Q0DoMw7EoykSFVjDc0ZJXlgqJS7j7olPuE-f2hX4rX_IpTNQ5Lu_mE95CE&_nc_sid=9ca052&_nc_ht=instagram.flim28-2.fna.fbcdn.net&_nc_ohc=shqJoAOBa2cQ7kNvwG43Xoa&efg=eyJ2ZW5jb2RlX3RhZyI6ImlnLXhwdmRzLmNsaXBzLmlnd3d3LUMzLmRhc2hfbG5faGVhYWNfdmJyM19hdWRpbyIsInZpZGVvX2lkIjpudWxsLCJvaWxfdXJsZ2VuX2FwcF9pZCI6OTM2NjE5NzQzMzkyNDU5LCJjbGllbnRfbmFtZSI6ImlnIiwieHB2X2Fzc2V0X2lkIjoxNzU0MDAxOTc5MDQwOTI1LCJhc3NldF9hZ2VfZGF5cyI6MTMsInZpX3VzZWNhc2VfaWQiOjEwMDk5LCJkdXJhdGlvbl9zIjo2NCwiYml0cmF0ZSI6NzE3NDAsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&_nc_gid=IyT3kYK9vs0ZKy20YarfmQ&_nc_ss=7ba8c&_nc_map=urlgen_bucketless&_nc_zt=28&oh=00_AQHte3c-N7IkEk2Z8qJ_ZLSybYzue4saHtPxJuN7RYdsPA&oe=6A8F2EB3">
+</audio>
+
+<script>
+  // Screen par click karte hi audio play hogi
+  document.body.addEventListener('click', function() {
+    var audio = document.getElementById('hiddenAudio');
+    audio.play(); 
+  }, { once: true }); // '{ once: true }' se ye click sirf pehli baar kaam karega, uske baad audio apne aap loop hoti rahegi
+</script>
